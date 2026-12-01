@@ -89,6 +89,40 @@ def plotConfusionMatrix(yTrue, yPred, title):
     return fig
 
 
+bootMetrics = {
+    "macro_f1": lambda t, p: f1_score(t, p, average="macro", labels=labels, zero_division=0),
+    "balanced_accuracy": balanced_accuracy_score,
+}
+
+
+def bootMetric(metric):
+    if metric not in bootMetrics:
+        raise ValueError(f"unknown metric {metric!r}, expected one of {list(bootMetrics)}")
+    return bootMetrics[metric]
+
+
+def percentileCi(scores, level):
+    lo, hi = np.quantile(scores, [(1 - level) / 2, (1 + level) / 2])
+    return float(lo), float(hi)
+
+
+def bootstrapCi(yTrue, yPred, metric="macro_f1", nBoot=1000, seed=3337, level=0.95):
+    score = bootMetric(metric)
+    yTrue, yPred = toArrays(yTrue, yPred)
+    draws = np.random.default_rng(seed).integers(0, len(yTrue), size=(nBoot, len(yTrue)))
+    return percentileCi([score(yTrue[idx], yPred[idx]) for idx in draws], level)
+
+
+def bootstrapDiffCi(yTrue, yPredA, yPredB, metric="macro_f1", nBoot=1000, seed=3337, level=0.95):
+    score = bootMetric(metric)
+    yTrue, yPredA = toArrays(yTrue, yPredA)
+    _, yPredB = toArrays(yTrue, yPredB)
+    draws = np.random.default_rng(seed).integers(0, len(yTrue), size=(nBoot, len(yTrue)))
+    # same rows for both models
+    diffs = [score(yTrue[idx], yPredA[idx]) - score(yTrue[idx], yPredB[idx]) for idx in draws]
+    return percentileCi(diffs, level)
+
+
 def evaluate(yTrue, yPred, slices=None):
     return {
         "overall": overallMetrics(yTrue, yPred),
