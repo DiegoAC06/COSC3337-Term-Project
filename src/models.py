@@ -17,7 +17,9 @@ paramGrids = {
 }
 
 # filled in by the tuning notebooks
-bestParams = {}
+bestParams = {
+    "mlp": {"model__alpha": 0.0001, "model__hidden_layer_sizes": (32, 32)},
+}
 
 
 def baseModel(modelName):
