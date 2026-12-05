@@ -14,7 +14,6 @@ env/
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
-!data/processed/.gitkeep
 *.tsv
 *.csv
 *.zip
@@ -32,3 +31,4 @@ figures/*
 Thumbs.db
 .vscode/
 .idea/
+!data/processed/splits.csv
