@@ -18,7 +18,7 @@ paramGrids = {
 
 # filled in by the tuning notebooks
 bestParams = {
-    "mlp": {"model__alpha": 0.0001, "model__hidden_layer_sizes": (32, 32)},
+    "mlp": {"model__alpha": 0.001, "model__hidden_layer_sizes": (32, 32)},
 }
 
 
