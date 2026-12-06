@@ -19,6 +19,8 @@ paramGrids = {
 # filled in by the tuning notebooks
 bestParams = {
     "mlp": {"model__alpha": 0.001, "model__hidden_layer_sizes": (32, 32)},
+    "logreg": {"model__C": 10.0},
+    "tree": {"model__max_depth": 12, "model__min_samples_leaf": 50},
 }
 
 
