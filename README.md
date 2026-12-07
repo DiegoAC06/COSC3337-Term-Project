@@ -129,3 +129,47 @@ in every income quartile, and 10.0 years in every Felony 1 quartile.
 Poverty behaves differently from income. By poverty quartile within
 Felony 1, prison rates run 61.1, 70.5, 72.9 and 71.5 percent: a jump
 between the first and second quartile, then flat.
+
+## Reproducing the results
+
+**1. Setup.** Python 3.12. From the repo root:
+
+```
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS / Linux
+pip install -r requirements.txt
+```
+
+**2. Data.** `data/raw/harris_felony_model_table_v2.csv` is already in the
+repo and is the only input the notebooks read. The raw clerk file is only
+needed to rebuild that table.
+
+**3. Run order.** Run the notebooks in `notebooks/` top to bottom, in order:
+
+| Notebook | What it does |
+|---|---|
+| `01_make_splits.ipynb` | builds the train/validation/test split and writes `data/processed/splits.csv` (re-running gives an identical file) |
+| `02_traditional_models.ipynb` | tunes logistic regression and the decision tree |
+| `03_mlp.ipynb` | tunes the MLP, the slowest step (a few minutes) |
+| `04_final_evaluation.ipynb` | refits all models and scores them once on the test set |
+
+**4. Fixed choices.**
+
+- Random seed 3337 everywhere.
+- 70/15/15 train/validation/test split, stratified on `severity3`, with
+  5 cross-validation folds inside train. Every model uses the same split.
+- Hyperparameters are tuned by 5-fold cross-validation on train, scored by
+  macro-F1. The winners are stored in `bestParams` in `src/models.py`.
+- The test set is read only in notebook 04, after all hyperparameters are
+  fixed.
+- Offense groups come from the ordered rules in `src/data.py`; the first
+  matching rule wins.
+
+**5. Departures from the proposal.**
+
+- ZIP-level income instead of census tracts (see Data sources).
+- The MLP uses an L2 penalty (`alpha`) plus early stopping instead of
+  dropout, because scikit-learn's `MLPClassifier` has no dropout.
+- The no-socioeconomic refit drops `counsel_group` and `log_zip_income` and
+  reuses the hyperparameters tuned with all features.
